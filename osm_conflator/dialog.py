@@ -4,7 +4,14 @@ import json
 import tempfile
 from typing import Optional
 
-from qgis.core import Qgis, QgsMessageLog, QgsProject, QgsVectorLayer
+from qgis.core import (
+    Qgis,
+    QgsMessageLog,
+    QgsProject,
+    QgsProviderRegistry,
+    QgsVectorLayer,
+    QgsWkbTypes,
+)
 from qgis.PyQt.QtCore import Qt
 from qgis.PyQt.QtWidgets import (
     QComboBox,
@@ -17,7 +24,11 @@ from qgis.PyQt.QtWidgets import (
     QVBoxLayout,
 )
 
-from .postpass.client import PostpassClient, PostpassClientError
+from .postpass.client import (
+    DEFAULT_POSTPASS_ENDPOINT,
+    PostpassClient,
+    PostpassClientError,
+)
 from .postpass.query_builder import build_simple_query
 
 
@@ -33,9 +44,7 @@ class OSMConflatorDialog(QDialog):
         self.setMinimumWidth(450)
 
         # Endpoint configuration
-        self.endpointEdit = QLineEdit(
-            "https://postpass.geofabrik.de/api/0.2/interpreter"
-        )
+        self.endpointEdit = QLineEdit(DEFAULT_POSTPASS_ENDPOINT)
 
         # Geometry/table selector (following postpass / raw-data-api schema)
         self.geomCombo = QComboBox()
@@ -92,7 +101,7 @@ class OSMConflatorDialog(QDialog):
         layout = QVBoxLayout()
         layout.addLayout(form)
         layout.addWidget(self.statusLabel)
-        layout.addWidget(self.runButton, alignment=Qt.AlignRight)
+        layout.addWidget(self.runButton, alignment=Qt.AlignmentFlag.AlignRight)
         self.setLayout(layout)
 
         # Connections
@@ -162,13 +171,13 @@ class OSMConflatorDialog(QDialog):
             if not tag_key:
                 geojson = client.extract_buildings(bbox)
                 tag_key = "building"
-                tag_value = "yes"
+                tag_value = None
                 table_name = "postpass_pointpolygon"
             else:
                 sql = build_simple_query(
                     table=table_name,
                     bbox=bbox,
-                    columns=[],  # keep default osm_id, tags, geom
+                    columns=[],  # keep default osm_type, osm_id, tags, geom
                     tag_key=tag_key,
                     tag_values=[tag_value] if tag_value else [],
                 )
@@ -197,10 +206,18 @@ class OSMConflatorDialog(QDialog):
             else:
                 layer_name = table_name
 
-        layer = QgsVectorLayer(geojson_path, layer_name, "ogr")
-        if not layer.isValid():
+        # A layer only draws one geometry type, and buildings can be nodes or areas
+        sublayers = QgsProviderRegistry.instance().querySublayers(
+            geojson_path, Qgis.SublayerQueryFlag.ResolveGeometryType
+        )
+        if not sublayers:
             self._set_error("Loaded layer from Postpass response is not valid.")
             return
 
-        QgsProject.instance().addMapLayer(layer)
+        for sublayer in sublayers:
+            layer = QgsVectorLayer(sublayer.uri(), layer_name, "ogr")
+            if len(sublayers) > 1:
+                geometry_name = QgsWkbTypes.geometryDisplayString(layer.geometryType())
+                layer.setName(f"{layer_name} ({geometry_name})")
+            QgsProject.instance().addMapLayer(layer)
         self._set_success(f"Loaded layer '{layer_name}' from Postpass.")

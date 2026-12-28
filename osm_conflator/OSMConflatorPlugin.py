@@ -39,4 +39,4 @@ class OSMConflatorPlugin:
     def run(self):
         """Run the main processing dialog."""
         dlg = OSMConflatorDialog(self.iface, self.iface.mainWindow())
-        dlg.exec_()
+        dlg.exec()
