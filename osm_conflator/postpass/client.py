@@ -9,7 +9,7 @@ from urllib.request import Request, urlopen
 
 from .query_builder import BBox, build_simple_query
 
-DEFAULT_POSTPASS_ENDPOINT = "https://postpass.geofabrik.de/api/0.2/interpreter"
+DEFAULT_POSTPASS_ENDPOINT = "https://postpass.geofabrik.de/api/interpreter"
 
 
 class PostpassClientError(RuntimeError):

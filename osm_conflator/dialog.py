@@ -17,7 +17,11 @@ from qgis.PyQt.QtWidgets import (
     QVBoxLayout,
 )
 
-from .postpass.client import PostpassClient, PostpassClientError
+from .postpass.client import (
+    DEFAULT_POSTPASS_ENDPOINT,
+    PostpassClient,
+    PostpassClientError,
+)
 from .postpass.query_builder import build_simple_query
 
 
@@ -33,9 +37,7 @@ class OSMConflatorDialog(QDialog):
         self.setMinimumWidth(450)
 
         # Endpoint configuration
-        self.endpointEdit = QLineEdit(
-            "https://postpass.geofabrik.de/api/0.2/interpreter"
-        )
+        self.endpointEdit = QLineEdit(DEFAULT_POSTPASS_ENDPOINT)
 
         # Geometry/table selector (following postpass / raw-data-api schema)
         self.geomCombo = QComboBox()
