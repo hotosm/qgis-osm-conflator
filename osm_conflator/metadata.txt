@@ -6,7 +6,7 @@ version=0.1.0
 author=Sam Woodcock
 
 category=form
-icon=logo.svg
+icon=icon.svg
 tags=osm,openstreetmap,conflate,merge
 tracker=https://github.com/hotosm/qgis-osm-conflator
 repository=https://github.com/hotosm/qgis-osm-conflator

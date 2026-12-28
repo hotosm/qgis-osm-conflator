@@ -1,5 +1,8 @@
 """Loading the plugin and opening its dialog."""
 
+import configparser
+from pathlib import Path
+
 from qgis.PyQt.QtCore import QTimer
 from qgis.PyQt.QtWidgets import QApplication
 
@@ -23,3 +26,12 @@ def test_extraction_dialog_opens(iface):
     plugin.run()
 
     assert opened == ["OSMConflatorDialog"]
+
+
+def test_metadata_icon_exists():
+    """The plugin manager looks for the icon named in metadata.txt."""
+    plugin_dir = Path(osm_conflator.__file__).parent
+    metadata = configparser.ConfigParser()
+    metadata.read(plugin_dir / "metadata.txt")
+
+    assert (plugin_dir / metadata["general"]["icon"]).is_file()
