@@ -164,7 +164,7 @@ class OSMConflatorDialog(QDialog):
             if not tag_key:
                 geojson = client.extract_buildings(bbox)
                 tag_key = "building"
-                tag_value = "yes"
+                tag_value = None
                 table_name = "postpass_pointpolygon"
             else:
                 sql = build_simple_query(

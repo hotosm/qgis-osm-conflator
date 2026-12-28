@@ -2,7 +2,10 @@
 
 import pytest
 
+from osm_conflator.postpass.client import PostpassClient
 from osm_conflator.postpass.query_builder import create_tag_filter
+
+BBOX = (-1.095, 53.953, -1.089, 53.956)
 
 
 @pytest.mark.parametrize(
@@ -16,3 +19,13 @@ from osm_conflator.postpass.query_builder import create_tag_filter
 def test_tag_filter_escapes_quotes(key, values, expected):
     """A quote in a tag must not end the SQL string early."""
     assert create_tag_filter(key, values) == expected
+
+
+def test_extract_buildings_accepts_any_building_value(monkeypatch):
+    """building=house and building=school are buildings too, not just yes."""
+    sent = []
+    monkeypatch.setattr(PostpassClient, "run_sql", lambda self, sql: sent.append(sql))
+
+    PostpassClient().extract_buildings(BBOX)
+
+    assert sent[0].endswith("AND tags ? 'building'")

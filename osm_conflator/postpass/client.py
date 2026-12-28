@@ -56,6 +56,5 @@ class PostpassClient:
             bbox=bbox,
             columns=[],
             tag_key="building",
-            tag_values=["yes"],
         )
         return self.run_sql(sql)
