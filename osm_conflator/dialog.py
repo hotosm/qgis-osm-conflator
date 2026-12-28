@@ -92,7 +92,7 @@ class OSMConflatorDialog(QDialog):
         layout = QVBoxLayout()
         layout.addLayout(form)
         layout.addWidget(self.statusLabel)
-        layout.addWidget(self.runButton, alignment=Qt.AlignRight)
+        layout.addWidget(self.runButton, alignment=Qt.AlignmentFlag.AlignRight)
         self.setLayout(layout)
 
         # Connections
