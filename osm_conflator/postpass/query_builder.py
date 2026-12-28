@@ -34,13 +34,13 @@ def create_column_filter(
     This loosely follows ``create_column_filter`` in raw-data-api's builder
     module, but is simplified for our use case:
 
-    * Always includes ``osm_id`` and ``tags``.
+    * Always includes ``osm_type`` (N, W or R), ``osm_id`` and ``tags``.
     * Adds per-tag projection columns for any explicit ``columns`` values
       (e.g. ``tags->>'amenity' as "amenity"``).
     * Always returns a geometry column named ``geom`` (either centroid or
       the original geometry).
     """
-    select_cols = ["osm_id", "tags"]
+    select_cols = ["osm_type", "osm_id", "tags"]
 
     for col in columns:
         col = col.strip()

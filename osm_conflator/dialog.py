@@ -170,7 +170,7 @@ class OSMConflatorDialog(QDialog):
                 sql = build_simple_query(
                     table=table_name,
                     bbox=bbox,
-                    columns=[],  # keep default osm_id, tags, geom
+                    columns=[],  # keep default osm_type, osm_id, tags, geom
                     tag_key=tag_key,
                     tag_values=[tag_value] if tag_value else [],
                 )

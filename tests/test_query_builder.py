@@ -3,7 +3,7 @@
 import pytest
 
 from osm_conflator.postpass.client import PostpassClient
-from osm_conflator.postpass.query_builder import create_tag_filter
+from osm_conflator.postpass.query_builder import build_simple_query, create_tag_filter
 
 BBOX = (-1.095, 53.953, -1.089, 53.956)
 
@@ -29,3 +29,10 @@ def test_extract_buildings_accepts_any_building_value(monkeypatch):
     PostpassClient().extract_buildings(BBOX)
 
     assert sent[0].endswith("AND tags ? 'building'")
+
+
+def test_query_selects_osm_type():
+    """Ids are only unique per type: node 5 and way 5 are different objects."""
+    sql = build_simple_query(table="postpass_polygon", bbox=BBOX)
+
+    assert sql.startswith("SELECT osm_type, osm_id, tags, geom FROM postpass_polygon")
