@@ -19,6 +19,12 @@ from typing import Optional, Sequence, Tuple
 BBox = Tuple[float, float, float, float]
 
 
+def _quote_literal(text: str) -> str:
+    """Return text as a quoted SQL string."""
+    escaped = text.strip().replace("'", "''")
+    return f"'{escaped}'"
+
+
 def create_column_filter(
     columns: Sequence[str],
     use_centroid: bool = False,
@@ -86,14 +92,15 @@ def create_tag_filter(key: str, values: Sequence[str]) -> str:
     if len(cleaned) == 1 and cleaned[0] == "*":
         cleaned = []
 
+    quoted_key = _quote_literal(key)
     if not cleaned:
-        return f"tags ? '{key.strip()}'"
+        return f"tags ? {quoted_key}"
 
     if len(cleaned) == 1:
-        return f"tags->>'{key.strip()}' = '{cleaned[0].strip()}'"
+        return f"tags->>{quoted_key} = {_quote_literal(cleaned[0])}"
 
-    in_list = ", ".join(f"'{v.strip()}'" for v in cleaned)
-    return f"tags->>'{key.strip()}' IN ({in_list})"
+    in_list = ", ".join(_quote_literal(v) for v in cleaned)
+    return f"tags->>{quoted_key} IN ({in_list})"
 
 
 def build_simple_query(
